@@ -1,38 +1,31 @@
-const express = require('express');
-
-const Task = require('../models/task');
+// Task routes: list, add, delete and tick tasks
+import express from 'express';
+import Task from '../models/task.js';
 
 const router = express.Router();
 
-
 router.get('/', (req, res) => {
   Task.find({})
-    .then(tasks => res.json(tasks))
-    .catch(err => res.status(500).json({ error: err }));
+    .then((tasks) => res.json(tasks))
+    .catch((err) => res.status(500).json({ error: err.message }));
 });
 
 router.post('/add', (req, res) => {
-  const { title } = req.body;
-  const newTask = new Task({ title });
-
-  newTask.save()
-    .then(task => res.json(task))
-    .catch(err => res.json(500, err));
+  Task.create({ title: req.body.title })
+    .then((task) => res.json(task))
+    .catch((err) => res.status(500).json({ error: err.message }));
 });
 
 router.delete('/delete/:id', (req, res) => {
-  const id = req.params.id;
-
-  Task.findByIdAndDelete(id)
-    .then(task => res.json(task))
-    .catch(err => res.json(500, err));
+  Task.findByIdAndDelete(req.params.id)
+    .then((task) => res.json(task))
+    .catch((err) => res.status(500).json({ error: err.message }));
 });
 
 router.post('/update/:id', (req, res) => {
-  const { done } = req.body;
-  Task.findByIdAndUpdate(req.params.id, { done })
-    .then(task => res.json(task))
-    .catch(err => res.json(500, err));
+  Task.findByIdAndUpdate(req.params.id, { done: req.body.done })
+    .then((task) => res.json(task))
+    .catch((err) => res.status(500).json({ error: err.message }));
 });
 
-module.exports = router;
+export default router;
