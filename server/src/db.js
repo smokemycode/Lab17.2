@@ -1,5 +1,11 @@
-const mongoose = require('mongoose');
+// Connects to MongoDB Atlas using the secret MONGODB_URI from .env
+import 'dotenv/config';
+import mongoose from 'mongoose';
 
-mongoose.connect('mongodb://localhost/simple-mern');
+const uri = process.env.MONGODB_URI;
 
-module.exports = mongoose;
+mongoose.connect(uri)
+  .then(() => console.log('✅ Connected to MongoDB Atlas'))
+    .catch((err) => console.error('❌ MongoDB connection error:', err.message));
+
+export default mongoose;
